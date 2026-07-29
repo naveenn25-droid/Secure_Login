@@ -1,116 +1,170 @@
-# Production-Grade Hardened Authentication Web Application
+<div align="center">
 
-An enterprise-grade, OWASP ASVS aligned Secure Authentication Web Application engineered to withstand real-world cyber threats including SQL injection, Cross-Site Scripting (XSS), Cross-Site Request Forgery (CSRF), credential stuffing, brute force, Lockout DoS attacks, token replay, and account enumeration.
+  <h1>🛡️ SecureAuth Enterprise</h1>
+  <p><b>Production-Grade OWASP ASVS Aligned Authentication System</b></p>
+
+  <p>
+    <a href="https://img.shields.io/badge/Security-OWASP%20ASVS-indigo?style=for-the-badge&logo=shield">
+      <img src="https://img.shields.io/badge/Security-OWASP%20ASVS-indigo?style=for-the-badge&logo=shield" alt="OWASP ASVS" />
+    </a>
+    <a href="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white">
+      <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    </a>
+    <a href="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
+      <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
+    </a>
+    <a href="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white">
+      <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+    </a>
+    <a href="https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white">
+      <img src="https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
+    </a>
+    <a href="https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white">
+      <img src="https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma" />
+    </a>
+    <a href="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white">
+      <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
+    </a>
+    <a href="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white">
+      <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind" />
+    </a>
+  </p>
+
+  <p>
+    An enterprise-grade, zero-trust authentication application engineered to resist real-world cyber threats:
+    <br />
+    <b>Credential Stuffing • Brute Force • Lockout DoS • SQL Injection • XSS • CSRF • Token Reuse • Account Enumeration</b>
+  </p>
+
+</div>
 
 ---
 
-## Technical Stack
+## 🌟 Key Security Highlights
 
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS (Glassmorphism design system)
-- **Backend**: Node.js, Express, TypeScript, Zod Schema Validation
-- **Database & ORM**: PostgreSQL, Prisma ORM (Strict Parameterized Queries)
-- **Password Hashing**: Argon2id (OWASP Parameter Tuned) + Server-side `PEPPER`
-- **Security Middleware**: Helmet (Strict Content Security Policy & HSTS), CORS (Allowlist), Double-Submit CSRF Cookie Protection, Express-Rate-Limit, Pino Redacted Logging
-- **Sessions & Tokens**: In-Memory Short-Lived JWT Access Tokens (15m) + Rotatable HttpOnly, Secure, `SameSite=Strict` Refresh Tokens (7d) with Family Reuse Revocation
-- **MFA**: TOTP (Time-based One-Time Password) with AES-256-GCM Encrypted Secret Storage + 8 Single-Use Hashed Recovery Codes
+| Pillar | Security Implementation | Threat Mitigated |
+| :--- | :--- | :--- |
+| **🔑 Password Hardening** | **Argon2id** (`64MB` memory, `t=3`, `p=1`, `hashLen=32`) + Server-side **PEPPER** | GPU/ASIC offline hash cracking |
+| **🛡️ Token Security** | In-Memory JWT Access Token (15m) + **HttpOnly, Secure, `SameSite=Strict`** Refresh Token (7d) | Persistent XSS token theft & session hijacking |
+| **🔄 Session Rotation** | SHA-256 hashed refresh tokens with **Token Family Reuse Detection** | Replay attacks & stolen session reuse |
+| **⛔ CSRF Defense** | **Double-Submit CSRF Pattern** (`XSRF-TOKEN` cookie + `X-XSRF-TOKEN` header) | Cross-Site Request Forgery |
+| **⏱️ Anti-Enumeration** | Unified generic error messages & **Fixed-Cost Dummy Argon2 execution (~250ms)** | Timing attack account enumeration |
+| **🚫 Lockout & DoS** | **Dual IP + Account Lockout** (15 min lock after 5 failures) | Lockout DoS attacks against victim emails |
+| **🔐 MFA & Recovery** | **AES-256-GCM** encrypted TOTP secret + **8 Hashed Single-Use Recovery Codes** | Authenticator compromise & lockout |
+| **🔍 Breach Detection** | **Have I Been Pwned (HIBP)** k-anonymity API lookup with 2s circuit breaker | Compromised breach password reuse |
 
 ---
 
-## Quickstart Setup Guide
+## 🏗️ System Architecture
 
-### 1. Requirements
-- Node.js v18+ & npm v9+
-- Docker & Docker Compose (or local PostgreSQL 15+)
+```
+                               ┌─────────────────────────────────────────┐
+                               │           React 18 + Vite SPA           │
+                               │   (In-Memory Access JWT & CSRF Header)  │
+                               └────────────────────┬────────────────────┘
+                                                    │
+                                        HTTPS / CORS (Strict Origin)
+                                                    │
+                               ┌────────────────────▼────────────────────┐
+                               │          Express API Server             │
+                               │   ├── Helmet (Strict CSP & HSTS)        │
+                               │   ├── Double-Submit CSRF Middleware     │
+                               │   ├── Route Rate Limiters               │
+                               │   └── Pino Redacted Logger              │
+                               └────────────────────┬────────────────────┘
+                                                    │
+                                ┌───────────────────┼───────────────────┐
+                                │                   │                   │
+                     ┌──────────▼──────────┐ ┌──────▼──────┐ ┌──────────▼──────────┐
+                     │   Argon2id + Pepper │ │ HIBP API    │ │   Prisma ORM        │
+                     │  (Password Hashing) │ │ (k-Anon)    │ │ (SQLite/PostgreSQL) │
+                     └─────────────────────┘ └─────────────┘ └─────────────────────┘
+```
+
+---
+
+## 🚀 Quickstart Guide
+
+### 1. Prerequisites
+- **Node.js**: v18.0.0+
+- **npm**: v9.0.0+
 
 ### 2. Environment Setup
-Copy `.env.example` to `.env` in both root and `server/`:
+Create environment files from `.env.example`:
 ```bash
 cp .env.example .env
 cp .env.example server/.env
 ```
 
-### 3. Launch Local PostgreSQL Database
+### 3. Initialize Database & Client Binaries
 ```bash
-docker-compose up -d
-```
-
-### 4. Install Dependencies & Generate Prisma Client
-```bash
-# Install dependencies across monorepo
-npm install
-
-# Run database migrations
+# Push schema and generate Prisma Client (Zero-dependency SQLite out of the box)
 npm run db:migrate
 ```
 
-### 5. Run Development Servers
+### 4. Launch Development Servers
 ```bash
-# Starts Express backend (Port 5000) and Vite frontend (Port 5173) concurrently
+# Starts Express server (Port 5000) and Vite React app (Port 5173) concurrently
 npm run dev
 ```
 
-### 6. Run Automated Security Test Suite
+Visit the app in your browser:
+- 🌐 **Frontend UI:** `http://localhost:5173`
+- ⚙️ **Backend API:** `http://localhost:5000`
+
+---
+
+## 🧪 Automated Testing
+
+Execute the Vitest automated security test suite:
+
 ```bash
-npm run test
+npm test
 ```
 
----
-
-## Deep Security Architecture & Technical Justification
-
-### 1. Argon2id Password Hashing vs. Plain SHA-256
-- **Why Argon2id?** SHA-256 and MD5 are extremely fast hashing algorithms designed for high throughput, making them vulnerable to specialized GPU and ASIC brute-force attacks capable of testing billions of combinations per second.
-- **Argon2id** is the OWASP winner for password hashing. It combines resistance to side-channel attacks (Argon2i) and GPU cracking attacks (Argon2d) through **memory-hardness**.
-- **Configured Parameters**:
-  - `type`: Argon2id
-  - `memoryCost`: 65536 KB (64 MB) — forces GPU attackers to allocate memory per attempt, neutralizing hardware acceleration.
-  - `timeCost`: 3 iterations
-  - `parallelism`: 1 thread
-  - `hashLength`: 32 bytes
-- **Server-Side PEPPER**: A 32-character secret stored in `process.env.PEPPER` appended to passwords prior to hashing. Even if the database is leaked via backup exposure, hashes cannot be cracked without the out-of-band pepper.
-
-### 2. SQL Injection Prevention
-- **Prisma Parameterized Queries:** All database interactions use Prisma ORM tagged template literals and query builders. Raw SQL string concatenation is strictly forbidden. User inputs are always sanitized and parameterized at the database driver level.
-
-### 3. Double-Submit CSRF Cookie & Token Architecture
-- **Access Tokens:** Short-lived JWT (15 min) stored **strictly in JS memory** in the React client. Access tokens are never saved in `localStorage` or `sessionStorage` (preventing persistent XSS token theft).
-- **Refresh Tokens:** Delivered via `HttpOnly`, `Secure` (production), `SameSite=Strict` cookies restricted to the `/api/auth` path.
-- **Double-Submit CSRF Pattern:**
-  - GET `/api/auth/csrf-token` issues a readable `XSRF-TOKEN` cookie.
-  - Client extracts `XSRF-TOKEN` and injects it into the `X-XSRF-TOKEN` HTTP header on all state-changing requests (POST, PUT, DELETE).
-  - Server middleware rejects any request where header does not match cookie.
-
-### 4. Refresh Token Family Rotation & Reuse Detection
-- Refresh tokens are stored in PostgreSQL as **SHA-256 hashes**.
-- Each refresh token belongs to a `familyId`. When a refresh token is used, it is revoked and replaced by a new token in the same family.
-- **Reuse Detection:** If an attacker attempts to replay a previously used refresh token, the server immediately detects that `revokedAt !== null` and **revokes all tokens matching that `familyId`**, terminating both the legitimate user and attacker sessions instantly.
-- **Concurrent Session Cap:** Users are restricted to 5 active sessions; older sessions are automatically evicted upon overflow.
-
-### 5. Anti-Enumeration & Constant-Time Security
-- **Unified Login Response:** Failed logins return a generic `"Invalid email or password"` message regardless of whether the email exists.
-- **Dummy Argon2 Verification:** When a non-existent email is submitted for login, the server executes a precomputed dummy `argon2.verify` call (~250-300ms) to ensure response latencies are identical whether a user exists or not, neutralizing timing attack enumeration.
-
-### 6. Dual IP + Account Lockout (Lockout DoS Mitigation)
-- Accounts lock for 15 minutes after 5 failed login attempts (`accountLockedUntil`).
-- Failures are tracked both by **Account Identifier** and **IP Address** to prevent malicious actors from locking out innocent users by flooding login attempts with a victim's email.
-
-### 7. MFA (TOTP) & AES-256-GCM Encrypted Secret Storage
-- TOTP secrets are encrypted at rest using **AES-256-GCM** with a distinct 256-bit `MFA_ENCRYPTION_KEY`.
-- 8 single-use recovery codes formatted as `XXXX-XXXX-XXXX-XXXX` are generated during setup, displayed once, and stored as **SHA-256 hashes** in the database.
-
-### 8. Have I Been Pwned (HIBP) Circuit Breaker
-- Passwords are checked against the HIBP k-anonymity API (first 5 SHA-1 characters).
-- Includes a 2-second timeout circuit breaker that fails open with warning logs to prevent third-party network outages from impacting legitimate registration or password changes.
+### Verified Test Cases:
+- ✅ Argon2id OWASP parameter tuning & PEPPER hashing
+- ✅ Cryptographic token generation & SHA-256 hashing
+- ✅ 8 formatted single-use MFA recovery code generation
+- ✅ Double-Submit CSRF header mismatch rejection (`403 Forbidden`)
+- ✅ Double-Submit CSRF token header match acceptance (`200 OK`)
 
 ---
 
-## STRIDE Threat Model Summary
+## 🔒 Deep Security Technical Breakdown
 
-| Threat Category | Potential Risk | Mitigation Applied in System |
+> [!IMPORTANT]
+> **Why Argon2id over Plain SHA-256 or Bcrypt?**
+> Fast hash functions like SHA-256 allow GPU crackers to attempt billions of combinations per second. **Argon2id** uses **memory-hardness** (allocating 64MB of RAM per verification), rendering hardware-accelerated parallel cracking ineffective. The out-of-band `PEPPER` ensures hashes remain uncrackable even if database backups leak.
+
+> [!NOTE]
+> **Token Family Rotation & Reuse Containment Algorithm:**
+> Each refresh token belongs to a `familyId`. When a refresh token is used, it is revoked and a new token is issued in the same family. If an attacker attempts to replay a previously revoked refresh token, the server immediately detects reuse and **revokes all tokens matching that `familyId`**, containing the breach instantly.
+
+---
+
+## 📊 STRIDE Threat Matrix
+
+| STRIDE Threat | Risk Description | System Mitigation |
 | :--- | :--- | :--- |
-| **Spoofing** | Adversary impersonating a legitimate user via stolen credentials or tokens | Argon2id + Pepper, MFA TOTP, Short-lived JWT (15m), HttpOnly SameSite=Strict Refresh Tokens with family reuse detection. |
-| **Tampering** | Modification of request payloads, JWT claims, or CSRF tokens | Double-Submit CSRF cookie header validation, HMAC SHA-256 signed JWTs with algorithm whitelist (`HS256`), Zod strict input schemas. |
-| **Repudiation** | User denying performing a security-sensitive action | Database `AuditLog` records for `REGISTER`, `LOGIN`, `PASSWORD_CHANGE`, `MFA`, `TOKEN_REUSE`, correlated with Pino `requestId`. |
-| **Information Disclosure** | Leakage of passwords, secrets, tokens, or account existence | Passwords/MFA secrets hashed or AES-256-GCM encrypted; dummy Argon2 verify for anti-enumeration timing; Pino sensitive path redaction. |
-| **Denial of Service** | Resource exhaustion via Argon2 hashing spam or Lockout DoS | Strict route rate limiters (`express-rate-limit`), max password length cap (128 chars), 10kb JSON payload cap, dual IP+Account lockout. |
+| **Spoofing** | Adversary impersonates a user via stolen credentials | Argon2id + Pepper, MFA TOTP, short-lived JWT (15m), HttpOnly SameSite=Strict Refresh Tokens with family reuse revocation. |
+| **Tampering** | Payload modification or JWT signature tampering | Double-Submit CSRF validation, HMAC SHA-256 signed JWTs with algorithm whitelist (`HS256`), Zod strict input validation. |
+| **Repudiation** | User denies performing sensitive action | Structured `AuditLog` database records (`REGISTER`, `LOGIN`, `MFA`, `TOKEN_REUSE`) correlated with Pino `X-Request-ID`. |
+| **Information Disclosure** | Leakage of secrets or account existence | Passwords/MFA secrets hashed or AES-256-GCM encrypted; dummy Argon2 verify for constant-time anti-enumeration; Pino path redaction. |
+| **Denial of Service** | Resource exhaustion via hash spam or Lockout DoS | Route rate limiters (`express-rate-limit`), max password length cap (128 chars), 10kb JSON payload cap, dual IP+Account lockout. |
 | **Elevation of Privilege** | Session hijacking or unauthorized administrative access | `tokenVersion` counter for instant global session revocation, strict JWT claim checking, no PII stored in JWT payload. |
+
+---
+
+## 💻 Tech Stack Summary
+
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS (Glassmorphism dark design), Axios
+- **Backend:** Node.js, Express, TypeScript, Zod, Helmet, Cors, Express-Rate-Limit, Pino
+- **Database:** Prisma ORM, SQLite (`dev.db` out-of-the-box) / PostgreSQL support
+- **Cryptography & Auth:** Argon2id, AES-256-GCM, SHA-256, JsonWebToken, Speakeasy TOTP, QRCode
+
+---
+
+<div align="center">
+  <sub>Built with ❤️ for Security-First Web Applications. OWASP ASVS Aligned.</sub>
+</div>
