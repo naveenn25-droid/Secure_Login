@@ -1,0 +1,28 @@
+{
+  "name": "secure-auth-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-Grade OWASP-aligned Secure Authentication Web Application",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "build:server": "npm --prefix server run build",
+    "build:client": "npm --prefix client run build",
+    "build": "npm run build:server && npm run build:client",
+    "test": "npm --prefix server run test",
+    "db:migrate": "npm --prefix server run prisma:push",
+    "db:push": "npm --prefix server run prisma:push",
+    "db:generate": "npm --prefix server run prisma:generate"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.5.4",
+    "concurrently": "^8.2.2",
+    "postcss": "^8.5.25",
+    "tailwindcss": "^4.3.3"
+  }
+}
